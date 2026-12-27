@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>🥳 我哋嘅聚會紀錄</title>
 
-  <!-- 瀏覽器分頁 Favicon（Emoji；如果想用自訂圖，可換成 <link rel="icon" type="image/png" href="./icon.png" />） -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥳</text></svg>" />
+  <!-- 瀏覽器分頁 Favicon（預設 Emoji，之後可喺網頁入面直接上傳自訂 Icon 覆蓋） -->
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥳</text></svg>" />
 
-  <!-- iPhone 主畫面 App Icon（如果想用自訂正方形 PNG，可換成 <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />） -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23fdf6f0'/><text x='50' y='54' font-size='62' text-anchor='middle' dominant-baseline='middle'>🥳</text></svg>" />
+  <!-- iPhone 主畫面 App Icon（預設 Emoji，之後可喺網頁入面直接上傳自訂 Icon 覆蓋） -->
+  <link id="appleIconLink" rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23fdf6f0'/><text x='50' y='54' font-size='62' text-anchor='middle' dominant-baseline='middle'>🥳</text></svg>" />
 
   <!-- 加入 iPhone 主畫面後以全螢幕 App 模式開啟 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="聚會紀錄" />
+  <meta id="appleTitleMeta" name="apple-mobile-web-app-title" content="聚會紀錄" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -22,11 +22,11 @@
       --bg: #fdf8f4;
       --card-rgb: 255, 255, 255;
       --card-alpha: 0.85;
+      --card-blur: 4px;
       --card: rgba(var(--card-rgb), var(--card-alpha));
       --text: #2f2622;
       --muted: #6e5e55;
       --accent: #d97757;
-      --accent-hover: #c06243;
       --border: #ebe0d6;
       --danger: #c94a4a;
       --warn-bg: #fff0e6;
@@ -61,14 +61,14 @@
       display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .lock-card {
-      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       padding: 36px 28px; border-radius: 20px;
       max-width: 360px; width: 100%; text-align: center;
       box-shadow: 0 12px 30px rgba(0,0,0,0.14);
     }
 
     header {
-      background: var(--card); backdrop-filter: blur(8px);
+      background: var(--card); backdrop-filter: blur(var(--card-blur)); -webkit-backdrop-filter: blur(var(--card-blur));
       border: 1px solid var(--border);
       border-radius: 16px; padding: 14px 18px; margin-bottom: 16px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
@@ -98,7 +98,7 @@
     /* Stats */
     .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
     .stat-card {
-      background: var(--card); backdrop-filter: blur(8px);
+      background: var(--card); backdrop-filter: blur(var(--card-blur)); -webkit-backdrop-filter: blur(var(--card-blur));
       border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
     }
     .stat-label { font-size: 0.82rem; color: var(--muted); }
@@ -113,7 +113,7 @@
 
     /* Cards */
     .card {
-      background: var(--card); backdrop-filter: blur(8px);
+      background: var(--card); backdrop-filter: blur(var(--card-blur)); -webkit-backdrop-filter: blur(var(--card-blur));
       border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px;
     }
     .event-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
@@ -125,22 +125,25 @@
     .photo-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; cursor: pointer; }
     .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
 
-    /* Appearance Panel */
-    .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    /* Appearance Panel (參考追星紀錄設計) */
+    .app-field { margin-bottom: 14px; }
+    .app-icon-row { display: flex; align-items: center; gap: 10px; }
+    .app-icon-thumb {
+      width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; object-fit: cover; display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0; overflow: hidden;
+    }
+    .app-icon-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
     .color-dot {
-      width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
       box-shadow: 0 0 0 1px rgba(0,0,0,0.18); cursor: pointer; padding: 0;
     }
-    input[type="color"] { width: 42px; height: 34px; padding: 2px; border-radius: 8px; cursor: pointer; }
-    input[type="range"] { padding: 0; accent-color: var(--accent); }
-    .range-label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); }
-    .bg-preview {
-      margin-top: 8px; height: 90px; border-radius: 10px; border: 1px dashed var(--border);
-      background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;
-      font-size: 0.82rem; color: var(--muted);
-    }
+    input[type="color"] { width: 40px; height: 32px; padding: 2px; border-radius: 8px; cursor: pointer; }
+    input[type="range"] { padding: 0; accent-color: var(--accent); margin-top: 6px; }
+    .app-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 
-    /* Icon Picker */
+    /* Icon Picker (聚會卡片用) */
     .icon-picker-row { display: flex; gap: 8px; align-items: center; }
     .icon-preview-input { width: 56px; text-align: center; font-size: 1.3rem; padding: 6px; }
     .icon-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -166,7 +169,7 @@
     label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%; padding: 8px 10px; border: 1px solid #dfd3c6;
-      border-radius: 9px; font-size: 0.92rem; font-family: inherit;
+      border-radius: 9px; font-size: 0.92rem; font-family: inherit; background: rgba(255,255,255,0.92);
     }
     textarea { min-height: 80px; resize: vertical; }
     .empty { text-align: center; color: var(--muted); padding: 28px 10px; }
@@ -201,57 +204,64 @@
     </div>
   </header>
 
-  <!-- 外觀設定面板 -->
+  <!-- 外觀設定面板（對齊追星紀錄設計，唔設音樂同貨幣） -->
   <div id="appearanceCard" class="card" style="display:none;">
-    <h3 style="margin:0 0 12px; font-size:1.05rem;">🎨 外觀設定（雲端同步給所有朋友）</h3>
-    <div class="form-grid">
-      <div>
-        <label>網頁標題</label>
-        <input type="text" id="appTitleInput" />
-      </div>
-      <div>
-        <label>網頁副標題</label>
-        <input type="text" id="appSubInput" />
-      </div>
-      <div>
-        <label>封面／登入框標題</label>
-        <input type="text" id="coverTitleInput" />
-      </div>
-      <div>
-        <label>封面／登入框副標題</label>
-        <input type="text" id="coverSubInput" />
-      </div>
-      <div class="full">
-        <label>主題色（按鈕／分頁顏色）</label>
-        <div class="color-row">
-          <input type="color" id="accentInput" value="#d97757" oninput="previewAppearance()" />
-          <button type="button" class="color-dot" style="background:#d97757;" onclick="setAccent('#d97757')"></button>
-          <button type="button" class="color-dot" style="background:#4a7c9b;" onclick="setAccent('#4a7c9b')"></button>
-          <button type="button" class="color-dot" style="background:#7a6fa5;" onclick="setAccent('#7a6fa5')"></button>
-          <button type="button" class="color-dot" style="background:#5b8c6f;" onclick="setAccent('#5b8c6f')"></button>
-          <button type="button" class="color-dot" style="background:#c46d85;" onclick="setAccent('#c46d85')"></button>
-          <button type="button" class="color-dot" style="background:#4f4a45;" onclick="setAccent('#4f4a45')"></button>
-        </div>
-      </div>
-      <div class="full">
-        <div class="range-label">
-          <span>卡片不透明度（配合背景圖更清晰）</span>
-          <span id="opacityVal">85%</span>
-        </div>
-        <input type="range" id="opacityInput" min="0.45" max="1" step="0.05" value="0.85" oninput="previewAppearance()" />
-      </div>
-      <div class="full">
-        <label>背景圖片（Upload 上去 Supabase Storage）</label>
-        <input type="file" id="bgFileInput" accept="image/*" />
-        <div class="bg-preview" id="bgPreview">未設定背景圖（使用預設漸層）</div>
-        <div style="margin-top:6px; display:flex; gap:8px;">
-          <button type="button" class="btn-sm btn-outline" onclick="clearBgImage()">移除背景圖</button>
-        </div>
+    <div class="app-field">
+      <label>書名 / 網頁標題</label>
+      <input type="text" id="appTitleInput" placeholder="🥳 我哋嘅聚會紀錄" />
+    </div>
+
+    <div class="app-field">
+      <label>App / 瀏覽器分頁名稱</label>
+      <input type="text" id="appTabNameInput" placeholder="留空則跟隨書名" />
+    </div>
+
+    <div class="app-field">
+      <label>封面副標題</label>
+      <input type="text" id="coverSubInput" placeholder="請輸入群組密碼以查看及共同編輯" />
+    </div>
+
+    <div class="app-field">
+      <label>自訂 App 圖示 / Icon（建議正方形圖片，雲端同步給所有朋友）</label>
+      <div class="app-icon-row">
+        <div class="app-icon-thumb" id="appIconPreview">🥳</div>
+        <input type="file" id="appIconFileInput" accept="image/*" />
       </div>
     </div>
-    <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end;">
-      <button class="btn-outline" onclick="toggleAppearance()">關閉</button>
-      <button id="saveAppBtn" onclick="saveAppearance()">💾 儲存外觀</button>
+
+    <div class="app-field">
+      <label>卡片透明度（越低背景越出）：<b id="opacityVal">85%</b></label>
+      <input type="range" id="opacityInput" min="0.2" max="1" step="0.05" value="0.85" oninput="previewAppearance()" />
+    </div>
+
+    <div class="app-field">
+      <label>磨砂模糊度（0 = 無磨砂）：<b id="blurVal">4px</b></label>
+      <input type="range" id="blurInput" min="0" max="20" step="1" value="4" oninput="previewAppearance()" />
+    </div>
+
+    <div class="app-field">
+      <label>主題色（按鈕／分頁顏色）</label>
+      <div class="color-row">
+        <input type="color" id="accentInput" value="#d97757" oninput="previewAppearance()" />
+        <button type="button" class="color-dot" style="background:#d97757;" onclick="setAccent('#d97757')"></button>
+        <button type="button" class="color-dot" style="background:#4a7c9b;" onclick="setAccent('#4a7c9b')"></button>
+        <button type="button" class="color-dot" style="background:#7a6fa5;" onclick="setAccent('#7a6fa5')"></button>
+        <button type="button" class="color-dot" style="background:#5b8c6f;" onclick="setAccent('#5b8c6f')"></button>
+        <button type="button" class="color-dot" style="background:#c46d85;" onclick="setAccent('#c46d85')"></button>
+        <button type="button" class="color-dot" style="background:#4f4a45;" onclick="setAccent('#4f4a45')"></button>
+      </div>
+    </div>
+
+    <div class="app-field">
+      <label>上傳自訂背景 / 封面圖片（雲端同步給所有朋友）</label>
+      <input type="file" id="bgFileInput" accept="image/*" />
+    </div>
+
+    <div class="app-btn-row">
+      <button id="saveAppBtn" onclick="saveAppearance()">💾 儲存個人化設定</button>
+      <button type="button" class="btn-outline" onclick="resetAppIcon()">重設圖示</button>
+      <button type="button" class="btn-outline" onclick="resetBgImage()">重設背景圖</button>
+      <button type="button" class="btn-outline" onclick="toggleAppearance()">關閉</button>
     </div>
   </div>
 
@@ -360,15 +370,21 @@
   const BUCKET_NAME = "hangout-photos";
   // ============================================
 
+  const DEFAULT_FAVICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥳</text></svg>";
+  const DEFAULT_APPLE_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23fdf6f0'/><text x='50' y='54' font-size='62' text-anchor='middle' dominant-baseline='middle'>🥳</text></svg>";
   const PRESET_ICONS = ["🥳","🍽️","🎂","🎤","☕","🍻","🛍️","🏖️","🎬","✈️","🎄","🎁"];
+
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let records = [];
   let appSettings = {
     remind_days: 30,
     app_title: "🥳 我哋嘅聚會紀錄",
+    app_tab_name: "",
     app_subtitle: "雲端同步｜朋友可以一齊新增、編輯同 Upload 相",
+    app_icon: "",
     bg_image: "",
     bg_opacity: 0.85,
+    card_blur: 4,
     accent_color: "#d97757",
     cover_title: "🔐 朋友專屬聚會簿",
     cover_subtitle: "請輸入群組密碼以查看及共同編輯"
@@ -376,14 +392,27 @@
 
   function applyTheme(s) {
     const title = s.app_title || "🥳 我哋嘅聚會紀錄";
+    const tabName = (s.app_tab_name || "").trim() || title;
     document.getElementById("pageTitle").textContent = title;
-    document.title = title;
+    document.title = tabName;
+    document.getElementById("appleTitleMeta").setAttribute("content", tabName);
     document.getElementById("pageSubtitle").textContent = s.app_subtitle || "雲端同步｜朋友可以一齊新增、編輯同 Upload 相";
-    document.getElementById("coverTitleEl").textContent = s.cover_title || "🔐 朋友專屬聚會簿";
+    document.getElementById("coverTitleEl").textContent = s.cover_title || title;
     document.getElementById("coverSubEl").textContent = s.cover_subtitle || "請輸入群組密碼以查看及共同編輯";
 
     document.documentElement.style.setProperty("--accent", s.accent_color || "#d97757");
     document.documentElement.style.setProperty("--card-alpha", String(s.bg_opacity ?? 0.85));
+    document.documentElement.style.setProperty("--card-blur", `${s.card_blur ?? 4}px`);
+
+    if (s.app_icon) {
+      document.getElementById("faviconLink").href = s.app_icon;
+      document.getElementById("appleIconLink").href = s.app_icon;
+      document.getElementById("appIconPreview").innerHTML = `<img src="${s.app_icon}" alt="App Icon" />`;
+    } else {
+      document.getElementById("faviconLink").href = DEFAULT_FAVICON;
+      document.getElementById("appleIconLink").href = DEFAULT_APPLE_ICON;
+      document.getElementById("appIconPreview").textContent = "🥳";
+    }
 
     if (s.bg_image) {
       document.body.style.backgroundImage = `url('${s.bg_image}')`;
@@ -401,25 +430,16 @@
     document.getElementById("settingsCard").style.display = "none";
     if (open) {
       document.getElementById("appTitleInput").value = appSettings.app_title || "";
-      document.getElementById("appSubInput").value = appSettings.app_subtitle || "";
-      document.getElementById("coverTitleInput").value = appSettings.cover_title || "";
+      document.getElementById("appTabNameInput").value = appSettings.app_tab_name || "";
       document.getElementById("coverSubInput").value = appSettings.cover_subtitle || "";
       document.getElementById("accentInput").value = appSettings.accent_color || "#d97757";
       document.getElementById("opacityInput").value = appSettings.bg_opacity ?? 0.85;
       document.getElementById("opacityVal").textContent = Math.round((appSettings.bg_opacity ?? 0.85) * 100) + "%";
+      document.getElementById("blurInput").value = appSettings.card_blur ?? 4;
+      document.getElementById("blurVal").textContent = `${appSettings.card_blur ?? 4}px`;
+      document.getElementById("appIconFileInput").value = "";
       document.getElementById("bgFileInput").value = "";
-      updateBgPreview(appSettings.bg_image);
-    }
-  }
-
-  function updateBgPreview(url) {
-    const pv = document.getElementById("bgPreview");
-    if (url) {
-      pv.style.backgroundImage = `url('${url}')`;
-      pv.textContent = "";
-    } else {
-      pv.style.backgroundImage = "none";
-      pv.textContent = "未設定背景圖（使用預設漸層）";
+      applyTheme(appSettings);
     }
   }
 
@@ -430,15 +450,24 @@
 
   function previewAppearance() {
     const alpha = Number(document.getElementById("opacityInput").value);
+    const blur = Number(document.getElementById("blurInput").value);
     const accent = document.getElementById("accentInput").value;
     document.getElementById("opacityVal").textContent = Math.round(alpha * 100) + "%";
+    document.getElementById("blurVal").textContent = `${blur}px`;
     document.documentElement.style.setProperty("--card-alpha", String(alpha));
+    document.documentElement.style.setProperty("--card-blur", `${blur}px`);
     document.documentElement.style.setProperty("--accent", accent);
   }
 
-  async function clearBgImage() {
+  function resetAppIcon() {
+    appSettings.app_icon = "";
+    document.getElementById("appIconFileInput").value = "";
+    applyTheme(appSettings);
+  }
+
+  function resetBgImage() {
     appSettings.bg_image = "";
-    updateBgPreview("");
+    document.getElementById("bgFileInput").value = "";
     applyTheme(appSettings);
   }
 
@@ -447,16 +476,29 @@
     btn.disabled = true;
     btn.textContent = "儲存中...";
 
+    let iconUrl = appSettings.app_icon || "";
+    const iconFile = document.getElementById("appIconFileInput").files[0];
+    if (iconFile) {
+      const ext = iconFile.name.split(".").pop() || "png";
+      const fileName = `icon_${Date.now()}.${ext}`;
+      const { error: iconErr } = await db.storage.from(BUCKET_NAME).upload(fileName, iconFile);
+      if (iconErr) {
+        alert("上載圖示失敗：" + iconErr.message);
+        btn.disabled = false; btn.textContent = "💾 儲存個人化設定";
+        return;
+      }
+      iconUrl = db.storage.from(BUCKET_NAME).getPublicUrl(fileName).data.publicUrl;
+    }
+
     let bgUrl = appSettings.bg_image || "";
-    const file = document.getElementById("bgFileInput").files[0];
-    if (file) {
-      const ext = file.name.split(".").pop() || "jpg";
+    const bgFile = document.getElementById("bgFileInput").files[0];
+    if (bgFile) {
+      const ext = bgFile.name.split(".").pop() || "jpg";
       const fileName = `bg_${Date.now()}.${ext}`;
-      const { error: upErr } = await db.storage.from(BUCKET_NAME).upload(fileName, file);
+      const { error: upErr } = await db.storage.from(BUCKET_NAME).upload(fileName, bgFile);
       if (upErr) {
         alert("上載背景圖失敗：" + upErr.message);
-        btn.disabled = false;
-        btn.textContent = "💾 儲存外觀";
+        btn.disabled = false; btn.textContent = "💾 儲存個人化設定";
         return;
       }
       bgUrl = db.storage.from(BUCKET_NAME).getPublicUrl(fileName).data.publicUrl;
@@ -466,17 +508,20 @@
       id: 1,
       remind_days: appSettings.remind_days || 30,
       app_title: document.getElementById("appTitleInput").value.trim() || "🥳 我哋嘅聚會紀錄",
-      app_subtitle: document.getElementById("appSubInput").value.trim(),
-      cover_title: document.getElementById("coverTitleInput").value.trim() || "🔐 朋友專屬聚會簿",
+      app_tab_name: document.getElementById("appTabNameInput").value.trim(),
+      app_subtitle: appSettings.app_subtitle || "雲端同步｜朋友可以一齊新增、編輯同 Upload 相",
+      cover_title: appSettings.cover_title || "🔐 朋友專屬聚會簿",
       cover_subtitle: document.getElementById("coverSubInput").value.trim(),
+      app_icon: iconUrl,
       accent_color: document.getElementById("accentInput").value,
       bg_opacity: Number(document.getElementById("opacityInput").value),
+      card_blur: Number(document.getElementById("blurInput").value),
       bg_image: bgUrl
     };
 
     const { error } = await db.from("app_settings").upsert(updated);
     btn.disabled = false;
-    btn.textContent = "💾 儲存外觀";
+    btn.textContent = "💾 儲存個人化設定";
     if (error) {
       alert("儲存外觀失敗：" + error.message);
       return;
