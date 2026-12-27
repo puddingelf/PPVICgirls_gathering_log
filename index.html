@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>🥳 我哋嘅聚會紀錄</title>
+
+  <!-- 瀏覽器分頁 Favicon（Emoji；如果想用自訂圖，可換成 <link rel="icon" type="image/png" href="./icon.png" />） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥳</text></svg>" />
+
+  <!-- iPhone 主畫面 App Icon（如果想用自訂正方形 PNG，可換成 <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />） -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23fdf6f0'/><text x='50' y='54' font-size='62' text-anchor='middle' dominant-baseline='middle'>🥳</text></svg>" />
+
+  <!-- 加入 iPhone 主畫面後以全螢幕 App 模式開啟 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="聚會紀錄" />
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -189,7 +201,7 @@
     </div>
   </header>
 
-  <!-- 外觀設定面板（唔設背景音樂） -->
+  <!-- 外觀設定面板 -->
   <div id="appearanceCard" class="card" style="display:none;">
     <h3 style="margin:0 0 12px; font-size:1.05rem;">🎨 外觀設定（雲端同步給所有朋友）</h3>
     <div class="form-grid">
@@ -343,7 +355,7 @@
 <script>
   // ====== 記得貼返你嘅 Publishable Key ======
   const SUPABASE_URL = "https://yemjyrvfgjtmbbxytbqi.supabase.co";
-  const SUPABASE_KEY = "貼上你複製嘅 sb_publishable_... Key";
+  const SUPABASE_KEY = "sb_publishable_8fXLfUvKbWtJN0yPuS2GMg_kEBshoLF";
   const GROUP_EMAIL = "friends@hangout.local";
   const BUCKET_NAME = "hangout-photos";
   // ============================================
