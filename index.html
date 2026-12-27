@@ -8,7 +8,9 @@
   <style>
     :root {
       --bg: #fdf8f4;
-      --card: rgba(255, 255, 255, 0.88);
+      --card-rgb: 255, 255, 255;
+      --card-alpha: 0.85;
+      --card: rgba(var(--card-rgb), var(--card-alpha));
       --text: #2f2622;
       --muted: #6e5e55;
       --accent: #d97757;
@@ -26,27 +28,36 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Noto Sans TC", sans-serif;
-      background: linear-gradient(135deg, #fdf6f0 0%, #f5ece6 100%);
+      background-color: var(--bg);
+      background-image: linear-gradient(135deg, #fdf6f0 0%, #f5ece6 100%);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 60px;
     }
     .container { max-width: 960px; margin: 0 auto; padding: 18px 14px; }
 
-    /* Passcode Gate */
+    /* Cover / Passcode Gate */
     #lockScreen {
       position: fixed; inset: 0; z-index: 500;
-      background: linear-gradient(135deg, #e8c7b5, #c99781);
+      background-color: #e8c7b5;
+      background-image: linear-gradient(135deg, #e8c7b5, #c99781);
+      background-size: cover;
+      background-position: center;
       display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .lock-card {
-      background: rgba(255,255,255,0.92); padding: 36px 28px; border-radius: 20px;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      padding: 36px 28px; border-radius: 20px;
       max-width: 360px; width: 100%; text-align: center;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.14);
     }
 
     header {
-      background: var(--card); border: 1px solid var(--border);
+      background: var(--card); backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
       border-radius: 16px; padding: 14px 18px; margin-bottom: 16px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
@@ -58,10 +69,10 @@
       background: var(--accent); color: #fff; border: none;
       padding: 8px 13px; border-radius: 10px; font-size: 0.88rem; cursor: pointer;
     }
-    button:hover { background: var(--accent-hover); }
+    button:hover { filter: brightness(0.92); }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { background: #f8f2ec; }
+    .btn-outline { background: rgba(255,255,255,0.9); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8f2ec; filter: none; }
     .btn-danger { background: var(--danger); }
 
     /* Reminder Banners */
@@ -73,41 +84,59 @@
     .banner-soon { background: var(--soon-bg); border: 1px solid var(--soon-border); color: var(--soon-text); }
 
     /* Stats */
-    .stats {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;
-    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
     .stat-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 16px;
+      background: var(--card); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
     }
     .stat-label { font-size: 0.82rem; color: var(--muted); }
     .stat-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
 
     /* Tabs */
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { background: #fff; color: var(--text); border: 1px solid var(--border); flex: 1; padding: 10px; font-weight: 600; }
+    .tab-btn { background: rgba(255,255,255,0.88); color: var(--text); border: 1px solid var(--border); flex: 1; padding: 10px; font-weight: 600; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .panel { display: none; }
     .panel.active { display: block; }
 
     /* Cards */
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 12px;
+      background: var(--card); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px;
     }
-    .event-head {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;
-    }
-    .event-title { font-size: 1.08rem; font-weight: 700; }
+    .event-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .event-title { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .event-icon { font-size: 1.3rem; line-height: 1; }
     .event-meta { font-size: 0.86rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
     .event-notes { margin: 10px 0; font-size: 0.92rem; white-space: pre-wrap; line-height: 1.5; }
-    .photo-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px;
-    }
-    .photo-grid img {
-      width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; cursor: pointer;
-    }
+    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .photo-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; cursor: pointer; }
     .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+
+    /* Appearance Panel */
+    .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .color-dot {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.18); cursor: pointer; padding: 0;
+    }
+    input[type="color"] { width: 42px; height: 34px; padding: 2px; border-radius: 8px; cursor: pointer; }
+    input[type="range"] { padding: 0; accent-color: var(--accent); }
+    .range-label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); }
+    .bg-preview {
+      margin-top: 8px; height: 90px; border-radius: 10px; border: 1px dashed var(--border);
+      background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; color: var(--muted);
+    }
+
+    /* Icon Picker */
+    .icon-picker-row { display: flex; gap: 8px; align-items: center; }
+    .icon-preview-input { width: 56px; text-align: center; font-size: 1.3rem; padding: 6px; }
+    .icon-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .icon-chip {
+      background: #f8f2ec; border: 1px solid var(--border); border-radius: 8px;
+      padding: 4px 8px; font-size: 1.15rem; cursor: pointer; line-height: 1.2; color: var(--text);
+    }
+    .icon-chip.selected { border-color: var(--accent); background: #fff0e6; }
 
     /* Modal */
     .modal-bg {
@@ -133,11 +162,11 @@
 </head>
 <body>
 
-<!-- 群組密碼鎖（經 Supabase Auth 驗證，HTML 入面完全唔會寫密碼） -->
+<!-- 封面 / 密碼鎖 -->
 <div id="lockScreen">
   <div class="lock-card">
-    <h2 style="margin:0 0 8px;">🔐 朋友專屬聚會簿</h2>
-    <p style="font-size:0.88rem; color:var(--muted); margin:0 0 18px;">請輸入群組密碼以查看及共同編輯</p>
+    <h2 id="coverTitleEl" style="margin:0 0 8px;">🔐 朋友專屬聚會簿</h2>
+    <p id="coverSubEl" style="font-size:0.88rem; color:var(--muted); margin:0 0 18px;">請輸入群組密碼以查看及共同編輯</p>
     <input type="password" id="passInput" placeholder="輸入密碼" onkeydown="if(event.key==='Enter') unlock()" />
     <button id="loginBtn" style="width:100%; margin-top:12px; padding:10px;" onclick="unlock()">進入聚會簿</button>
     <p id="lockErr" style="color:var(--danger); font-size:0.84rem; margin:10px 0 0; display:none;">密碼唔啱，再試一次～</p>
@@ -148,25 +177,76 @@
   <header>
     <div>
       <h1 id="pageTitle">🥳 我哋嘅聚會紀錄</h1>
-      <p class="subtitle">雲端同步｜朋友可以一齊新增、編輯同 Upload 相</p>
+      <p class="subtitle" id="pageSubtitle">雲端同步｜朋友可以一齊新增、編輯同 Upload 相</p>
     </div>
     <div class="top-actions">
       <button onclick="openModal('upcoming')">➕ 約新聚會</button>
       <button class="btn-outline" onclick="openModal('past')">📸 補記回憶</button>
+      <button class="btn-outline" onclick="toggleAppearance()">🎨 外觀設定</button>
       <button class="btn-outline" onclick="toggleSettings()">⚙️ 提醒設定</button>
       <button class="btn-outline" onclick="loadAll()">🔄 同步</button>
       <button class="btn-outline" onclick="logout()">🚪 登出</button>
     </div>
   </header>
 
-  <!-- Settings -->
-  <div id="settingsCard" class="card" style="display:none;">
+  <!-- 外觀設定面板（唔設背景音樂） -->
+  <div id="appearanceCard" class="card" style="display:none;">
+    <h3 style="margin:0 0 12px; font-size:1.05rem;">🎨 外觀設定（雲端同步給所有朋友）</h3>
     <div class="form-grid">
       <div>
         <label>網頁標題</label>
-        <input type="text" id="setTitle" />
+        <input type="text" id="appTitleInput" />
       </div>
       <div>
+        <label>網頁副標題</label>
+        <input type="text" id="appSubInput" />
+      </div>
+      <div>
+        <label>封面／登入框標題</label>
+        <input type="text" id="coverTitleInput" />
+      </div>
+      <div>
+        <label>封面／登入框副標題</label>
+        <input type="text" id="coverSubInput" />
+      </div>
+      <div class="full">
+        <label>主題色（按鈕／分頁顏色）</label>
+        <div class="color-row">
+          <input type="color" id="accentInput" value="#d97757" oninput="previewAppearance()" />
+          <button type="button" class="color-dot" style="background:#d97757;" onclick="setAccent('#d97757')"></button>
+          <button type="button" class="color-dot" style="background:#4a7c9b;" onclick="setAccent('#4a7c9b')"></button>
+          <button type="button" class="color-dot" style="background:#7a6fa5;" onclick="setAccent('#7a6fa5')"></button>
+          <button type="button" class="color-dot" style="background:#5b8c6f;" onclick="setAccent('#5b8c6f')"></button>
+          <button type="button" class="color-dot" style="background:#c46d85;" onclick="setAccent('#c46d85')"></button>
+          <button type="button" class="color-dot" style="background:#4f4a45;" onclick="setAccent('#4f4a45')"></button>
+        </div>
+      </div>
+      <div class="full">
+        <div class="range-label">
+          <span>卡片不透明度（配合背景圖更清晰）</span>
+          <span id="opacityVal">85%</span>
+        </div>
+        <input type="range" id="opacityInput" min="0.45" max="1" step="0.05" value="0.85" oninput="previewAppearance()" />
+      </div>
+      <div class="full">
+        <label>背景圖片（Upload 上去 Supabase Storage）</label>
+        <input type="file" id="bgFileInput" accept="image/*" />
+        <div class="bg-preview" id="bgPreview">未設定背景圖（使用預設漸層）</div>
+        <div style="margin-top:6px; display:flex; gap:8px;">
+          <button type="button" class="btn-sm btn-outline" onclick="clearBgImage()">移除背景圖</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn-outline" onclick="toggleAppearance()">關閉</button>
+      <button id="saveAppBtn" onclick="saveAppearance()">💾 儲存外觀</button>
+    </div>
+  </div>
+
+  <!-- 提醒設定 -->
+  <div id="settingsCard" class="card" style="display:none;">
+    <div class="form-grid">
+      <div class="full">
         <label>幾多日未見就提醒？（例如 30 日）</label>
         <input type="number" id="setRemindDays" min="1" max="365" value="30" />
       </div>
@@ -220,6 +300,14 @@
         <label>日期 *</label>
         <input type="date" id="fDate" />
       </div>
+      <div class="full">
+        <label>聚會 Icon</label>
+        <div class="icon-picker-row">
+          <input type="text" id="fIcon" class="icon-preview-input" value="🥳" maxlength="4" oninput="syncIconChips()" />
+          <span style="font-size:0.82rem; color:var(--muted);">可輸入任何 Emoji 或撳快選</span>
+        </div>
+        <div class="icon-presets" id="iconPresets"></div>
+      </div>
       <div>
         <label>時間（選填）</label>
         <input type="text" id="fTime" placeholder="例如：19:00" />
@@ -253,29 +341,158 @@
 </div>
 
 <script>
-  // ====== 請喺呢度貼上你嘅 Publishable Key（完全唔使寫密碼）======
+  // ====== 記得貼返你嘅 Publishable Key ======
   const SUPABASE_URL = "https://yemjyrvfgjtmbbxytbqi.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_8fXLfUvKbWtJN0yPuS2GMg_kEBshoLF";
-  const GROUP_EMAIL = "friends@hangout.local"; // 對應你在 Supabase Authentication 開嘅帳號
+  const SUPABASE_KEY = "貼上你複製嘅 sb_publishable_... Key";
+  const GROUP_EMAIL = "friends@hangout.local";
   const BUCKET_NAME = "hangout-photos";
-  // ==================================================================
+  // ============================================
 
+  const PRESET_ICONS = ["🥳","🍽️","🎂","🎤","☕","🍻","🛍️","🏖️","🎬","✈️","🎄","🎁"];
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let records = [];
-  let appSettings = { remind_days: 30, app_title: "🥳 我哋嘅聚會紀錄" };
+  let appSettings = {
+    remind_days: 30,
+    app_title: "🥳 我哋嘅聚會紀錄",
+    app_subtitle: "雲端同步｜朋友可以一齊新增、編輯同 Upload 相",
+    bg_image: "",
+    bg_opacity: 0.85,
+    accent_color: "#d97757",
+    cover_title: "🔐 朋友專屬聚會簿",
+    cover_subtitle: "請輸入群組密碼以查看及共同編輯"
+  };
+
+  function applyTheme(s) {
+    const title = s.app_title || "🥳 我哋嘅聚會紀錄";
+    document.getElementById("pageTitle").textContent = title;
+    document.title = title;
+    document.getElementById("pageSubtitle").textContent = s.app_subtitle || "雲端同步｜朋友可以一齊新增、編輯同 Upload 相";
+    document.getElementById("coverTitleEl").textContent = s.cover_title || "🔐 朋友專屬聚會簿";
+    document.getElementById("coverSubEl").textContent = s.cover_subtitle || "請輸入群組密碼以查看及共同編輯";
+
+    document.documentElement.style.setProperty("--accent", s.accent_color || "#d97757");
+    document.documentElement.style.setProperty("--card-alpha", String(s.bg_opacity ?? 0.85));
+
+    if (s.bg_image) {
+      document.body.style.backgroundImage = `url('${s.bg_image}')`;
+      document.getElementById("lockScreen").style.backgroundImage = `url('${s.bg_image}')`;
+    } else {
+      document.body.style.backgroundImage = "linear-gradient(135deg, #fdf6f0 0%, #f5ece6 100%)";
+      document.getElementById("lockScreen").style.backgroundImage = "linear-gradient(135deg, #e8c7b5, #c99781)";
+    }
+  }
+
+  function toggleAppearance() {
+    const el = document.getElementById("appearanceCard");
+    const open = el.style.display === "none";
+    el.style.display = open ? "block" : "none";
+    document.getElementById("settingsCard").style.display = "none";
+    if (open) {
+      document.getElementById("appTitleInput").value = appSettings.app_title || "";
+      document.getElementById("appSubInput").value = appSettings.app_subtitle || "";
+      document.getElementById("coverTitleInput").value = appSettings.cover_title || "";
+      document.getElementById("coverSubInput").value = appSettings.cover_subtitle || "";
+      document.getElementById("accentInput").value = appSettings.accent_color || "#d97757";
+      document.getElementById("opacityInput").value = appSettings.bg_opacity ?? 0.85;
+      document.getElementById("opacityVal").textContent = Math.round((appSettings.bg_opacity ?? 0.85) * 100) + "%";
+      document.getElementById("bgFileInput").value = "";
+      updateBgPreview(appSettings.bg_image);
+    }
+  }
+
+  function updateBgPreview(url) {
+    const pv = document.getElementById("bgPreview");
+    if (url) {
+      pv.style.backgroundImage = `url('${url}')`;
+      pv.textContent = "";
+    } else {
+      pv.style.backgroundImage = "none";
+      pv.textContent = "未設定背景圖（使用預設漸層）";
+    }
+  }
+
+  function setAccent(hex) {
+    document.getElementById("accentInput").value = hex;
+    previewAppearance();
+  }
+
+  function previewAppearance() {
+    const alpha = Number(document.getElementById("opacityInput").value);
+    const accent = document.getElementById("accentInput").value;
+    document.getElementById("opacityVal").textContent = Math.round(alpha * 100) + "%";
+    document.documentElement.style.setProperty("--card-alpha", String(alpha));
+    document.documentElement.style.setProperty("--accent", accent);
+  }
+
+  async function clearBgImage() {
+    appSettings.bg_image = "";
+    updateBgPreview("");
+    applyTheme(appSettings);
+  }
+
+  async function saveAppearance() {
+    const btn = document.getElementById("saveAppBtn");
+    btn.disabled = true;
+    btn.textContent = "儲存中...";
+
+    let bgUrl = appSettings.bg_image || "";
+    const file = document.getElementById("bgFileInput").files[0];
+    if (file) {
+      const ext = file.name.split(".").pop() || "jpg";
+      const fileName = `bg_${Date.now()}.${ext}`;
+      const { error: upErr } = await db.storage.from(BUCKET_NAME).upload(fileName, file);
+      if (upErr) {
+        alert("上載背景圖失敗：" + upErr.message);
+        btn.disabled = false;
+        btn.textContent = "💾 儲存外觀";
+        return;
+      }
+      bgUrl = db.storage.from(BUCKET_NAME).getPublicUrl(fileName).data.publicUrl;
+    }
+
+    const updated = {
+      id: 1,
+      remind_days: appSettings.remind_days || 30,
+      app_title: document.getElementById("appTitleInput").value.trim() || "🥳 我哋嘅聚會紀錄",
+      app_subtitle: document.getElementById("appSubInput").value.trim(),
+      cover_title: document.getElementById("coverTitleInput").value.trim() || "🔐 朋友專屬聚會簿",
+      cover_subtitle: document.getElementById("coverSubInput").value.trim(),
+      accent_color: document.getElementById("accentInput").value,
+      bg_opacity: Number(document.getElementById("opacityInput").value),
+      bg_image: bgUrl
+    };
+
+    const { error } = await db.from("app_settings").upsert(updated);
+    btn.disabled = false;
+    btn.textContent = "💾 儲存外觀";
+    if (error) {
+      alert("儲存外觀失敗：" + error.message);
+      return;
+    }
+    appSettings = updated;
+    applyTheme(appSettings);
+    document.getElementById("appearanceCard").style.display = "none";
+  }
+
+  function renderIconPresets() {
+    document.getElementById("iconPresets").innerHTML = PRESET_ICONS.map(ic =>
+      `<button type="button" class="icon-chip" onclick="selectIcon('${ic}')">${ic}</button>`
+    ).join("");
+  }
+  function selectIcon(ic) { document.getElementById("fIcon").value = ic; syncIconChips(); }
+  function syncIconChips() {
+    const val = document.getElementById("fIcon").value.trim();
+    document.querySelectorAll(".icon-chip").forEach(btn => btn.classList.toggle("selected", btn.textContent === val));
+  }
 
   async function unlock() {
     const password = document.getElementById("passInput").value;
     const btn = document.getElementById("loginBtn");
     const err = document.getElementById("lockErr");
     err.style.display = "none";
-    btn.disabled = true;
-    btn.textContent = "驗證中...";
-
+    btn.disabled = true; btn.textContent = "驗證中...";
     const { error } = await db.auth.signInWithPassword({ email: GROUP_EMAIL, password });
-    btn.disabled = false;
-    btn.textContent = "進入聚會簿";
-
+    btn.disabled = false; btn.textContent = "進入聚會簿";
     if (error) {
       err.textContent = "登入失敗：" + error.message;
       err.style.display = "block";
@@ -292,6 +509,7 @@
   }
 
   async function checkSession() {
+    renderIconPresets();
     const { data: { session } } = await db.auth.getSession();
     if (session) {
       document.getElementById("lockScreen").style.display = "none";
@@ -301,29 +519,20 @@
 
   function todayStr() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
   function daysBetween(d1Str, d2Str) {
-    const d1 = new Date(d1Str + "T00:00:00");
-    const d2 = new Date(d2Str + "T00:00:00");
-    return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    return Math.round((new Date(d2Str + "T00:00:00") - new Date(d1Str + "T00:00:00")) / 86400000);
   }
 
   async function loadAll() {
     const { data: sData } = await db.from("app_settings").select("*").eq("id", 1).maybeSingle();
-    if (sData) appSettings = sData;
-    document.getElementById("pageTitle").textContent = appSettings.app_title || "🥳 我哋嘅聚會紀錄";
-    document.title = appSettings.app_title || "🥳 我哋嘅聚會紀錄";
+    if (sData) appSettings = { ...appSettings, ...sData };
+    applyTheme(appSettings);
 
     const { data, error } = await db.from("hangouts").select("*").order("event_date", { ascending: false });
-    if (error) {
-      alert("讀取資料失敗：" + error.message);
-      return;
-    }
+    if (error) { alert("讀取資料失敗：" + error.message); return; }
     records = data || [];
     render();
   }
@@ -331,21 +540,16 @@
   function toggleSettings() {
     const el = document.getElementById("settingsCard");
     el.style.display = el.style.display === "none" ? "block" : "none";
-    document.getElementById("setTitle").value = appSettings.app_title || "🥳 我哋嘅聚會紀錄";
+    document.getElementById("appearanceCard").style.display = "none";
     document.getElementById("setRemindDays").value = appSettings.remind_days || 30;
   }
 
   async function saveSettings() {
-    const title = document.getElementById("setTitle").value.trim() || "🥳 我哋嘅聚會紀錄";
     const days = Number(document.getElementById("setRemindDays").value) || 30;
-    const { error } = await db.from("app_settings").upsert({ id: 1, app_title: title, remind_days: days });
-    if (error) {
-      alert("儲存失敗：" + error.message);
-      return;
-    }
-    appSettings = { id: 1, app_title: title, remind_days: days };
+    const { error } = await db.from("app_settings").upsert({ ...appSettings, id: 1, remind_days: days });
+    if (error) { alert("儲存失敗：" + error.message); return; }
+    appSettings.remind_days = days;
     document.getElementById("settingsCard").style.display = "none";
-    document.getElementById("pageTitle").textContent = title;
     render();
   }
 
@@ -365,6 +569,7 @@
       document.getElementById("editId").value = r.id;
       document.getElementById("fStatus").value = r.status;
       document.getElementById("fDate").value = r.event_date;
+      document.getElementById("fIcon").value = r.icon || "🥳";
       document.getElementById("fTime").value = r.event_time || "";
       document.getElementById("fLocation").value = r.location || "";
       document.getElementById("fTitle").value = r.title || "";
@@ -375,12 +580,14 @@
       document.getElementById("editId").value = "";
       document.getElementById("fStatus").value = defaultStatus;
       document.getElementById("fDate").value = todayStr();
+      document.getElementById("fIcon").value = "🥳";
       document.getElementById("fTime").value = "";
       document.getElementById("fLocation").value = "";
       document.getElementById("fTitle").value = "";
       document.getElementById("fAttendees").value = "";
       document.getElementById("fNotes").value = "";
     }
+    syncIconChips();
     document.getElementById("modalBg").classList.add("open");
   }
 
@@ -392,10 +599,7 @@
       const ext = file.name.split(".").pop() || "jpg";
       const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
       const { error } = await db.storage.from(BUCKET_NAME).upload(fileName, file);
-      if (!error) {
-        const { data } = db.storage.from(BUCKET_NAME).getPublicUrl(fileName);
-        urls.push(data.publicUrl);
-      }
+      if (!error) urls.push(db.storage.from(BUCKET_NAME).getPublicUrl(fileName).data.publicUrl);
     }
     return urls;
   }
@@ -403,26 +607,18 @@
   async function saveRecord() {
     const title = document.getElementById("fTitle").value.trim();
     const event_date = document.getElementById("fDate").value;
-    if (!title || !event_date) {
-      alert("請最少填寫「聚會主題」同「日期」");
-      return;
-    }
+    if (!title || !event_date) { alert("請最少填寫「聚會主題」同「日期」"); return; }
     const btn = document.getElementById("saveBtn");
-    btn.disabled = true;
-    btn.textContent = "儲存中...";
+    btn.disabled = true; btn.textContent = "儲存中...";
 
     const id = document.getElementById("editId").value;
     const files = document.getElementById("fPhotos").files;
-    let existingPhotos = [];
-    if (id) {
-      const old = records.find(x => x.id === id);
-      existingPhotos = old?.photos || [];
-    }
+    const existingPhotos = id ? (records.find(x => x.id === id)?.photos || []) : [];
     const newUrls = files.length ? await uploadPhotos(files) : [];
 
     const payload = {
-      title,
-      event_date,
+      title, event_date,
+      icon: document.getElementById("fIcon").value.trim() || "🥳",
       event_time: document.getElementById("fTime").value.trim(),
       location: document.getElementById("fLocation").value.trim(),
       attendees: document.getElementById("fAttendees").value.trim(),
@@ -435,27 +631,21 @@
       ? await db.from("hangouts").update(payload).eq("id", id)
       : await db.from("hangouts").insert(payload);
 
-    btn.disabled = false;
-    btn.textContent = "💾 儲存";
-    if (error) {
-      alert("儲存失敗：" + error.message);
-      return;
-    }
+    btn.disabled = false; btn.textContent = "💾 儲存";
+    if (error) { alert("儲存失敗：" + error.message); return; }
     closeModal();
     loadAll();
   }
 
   async function markAsPast(id) {
     const { error } = await db.from("hangouts").update({ status: "past" }).eq("id", id);
-    if (error) alert("更新失敗：" + error.message);
-    else loadAll();
+    if (error) alert("更新失敗：" + error.message); else loadAll();
   }
 
   async function deleteRecord(id) {
     if (!confirm("確定要刪除呢個聚會紀錄？（所有朋友都會見到刪除）")) return;
     const { error } = await db.from("hangouts").delete().eq("id", id);
-    if (error) alert("刪除失敗：" + error.message);
-    else loadAll();
+    if (error) alert("刪除失敗：" + error.message); else loadAll();
   }
 
   function downloadICS(id) {
@@ -464,30 +654,18 @@
     const dateCompact = r.event_date.replace(/-/g, "");
     const nextDay = new Date(r.event_date + "T00:00:00");
     nextDay.setDate(nextDay.getDate() + 1);
-    const endCompact = nextDay.toISOString().slice(0, 10).replace(/-/g, "");
-
     const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//HangoutLog//HK//EN",
-      "BEGIN:VEVENT",
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HangoutLog//HK//EN", "BEGIN:VEVENT",
       `DTSTART;VALUE=DATE:${dateCompact}`,
-      `DTEND;VALUE=DATE:${endCompact}`,
-      `SUMMARY:${r.title}`,
+      `DTEND;VALUE=DATE:${nextDay.toISOString().slice(0, 10).replace(/-/g, "")}`,
+      `SUMMARY:${r.icon || "🥳"} ${r.title}`,
       `LOCATION:${r.location || ""}`,
       `DESCRIPTION:${(r.notes || "").replace(/\n/g, "\\n")}${r.attendees ? "\\n出席：" + r.attendees : ""}`,
-      "BEGIN:VALARM",
-      "TRIGGER:-P1D",
-      "ACTION:DISPLAY",
-      `DESCRIPTION:聽日見！${r.title}`,
-      "END:VALARM",
-      "END:VEVENT",
-      "END:VCALENDAR"
+      "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:聽日見！${r.title}`, "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
     ].join("\r\n");
-
-    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
     a.download = `hangout_${r.event_date}.ics`;
     a.click();
   }
@@ -500,7 +678,7 @@
       <div class="card">
         <div class="event-head">
           <div>
-            <div class="event-title">${r.title}</div>
+            <div class="event-title"><span class="event-icon">${r.icon || "🥳"}</span><span>${r.title}</span></div>
             <div class="event-meta">
               📅 ${r.event_date}${r.event_time ? " " + r.event_time : ""}
               ${r.location ? `｜ 📍 ${r.location}` : ""}
@@ -522,12 +700,8 @@
 
   function render() {
     const today = todayStr();
-    const upcoming = records
-      .filter(r => r.status === "upcoming")
-      .sort((a, b) => a.event_date.localeCompare(b.event_date));
-    const past = records
-      .filter(r => r.status === "past")
-      .sort((a, b) => b.event_date.localeCompare(a.event_date));
+    const upcoming = records.filter(r => r.status === "upcoming").sort((a, b) => a.event_date.localeCompare(b.event_date));
+    const past = records.filter(r => r.status === "past").sort((a, b) => b.event_date.localeCompare(a.event_date));
 
     const sinceEl = document.getElementById("statSinceLast");
     const overdueEl = document.getElementById("overdueBanner");
@@ -535,11 +709,9 @@
     if (past.length) {
       const diffPast = daysBetween(past[0].event_date, today);
       sinceEl.textContent = diffPast <= 0 ? "就係今日 / 最近" : `${diffPast} 日前`;
-      if (diffPast >= remindDays) {
-        overdueEl.innerHTML = `<div class="banner banner-warn">⚠️ 距離上次見面已經過咗 <b>${diffPast} 日</b>（設定提醒：${remindDays} 日），係時候約大家出嚟聚會啦！</div>`;
-      } else {
-        overdueEl.innerHTML = "";
-      }
+      overdueEl.innerHTML = diffPast >= remindDays
+        ? `<div class="banner banner-warn">⚠️ 距離上次見面已經過咗 <b>${diffPast} 日</b>（設定提醒：${remindDays} 日），係時候約大家出嚟聚會啦！</div>`
+        : "";
     } else {
       sinceEl.textContent = "未有紀錄";
       overdueEl.innerHTML = "";
@@ -556,13 +728,9 @@
     }
 
     const tomorrowEvents = upcoming.filter(r => daysBetween(today, r.event_date) === 1);
-    if (tomorrowEvents.length) {
-      tomorrowEl.innerHTML = tomorrowEvents.map(r => `
-        <div class="banner banner-soon">🎉 聽日見！<b>${r.title}</b>（${r.event_date}${r.event_time ? " " + r.event_time : ""}${r.location ? "｜" + r.location : ""}）</div>
-      `).join("");
-    } else {
-      tomorrowEl.innerHTML = "";
-    }
+    tomorrowEl.innerHTML = tomorrowEvents.map(r =>
+      `<div class="banner banner-soon">${r.icon || "🎉"} 聽日見！<b>${r.title}</b>（${r.event_date}${r.event_time ? " " + r.event_time : ""}${r.location ? "｜" + r.location : ""}）</div>`
+    ).join("");
 
     document.getElementById("tab-upcoming").innerHTML = upcoming.length
       ? upcoming.map(r => renderCard(r, true)).join("")
