@@ -277,7 +277,7 @@
     btn.textContent = "進入聚會簿";
 
     if (error) {
-      err.textContent = "密碼唔啱，再試一次～";
+      err.textContent = "登入失敗：" + error.message;
       err.style.display = "block";
       return;
     }
